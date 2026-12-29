@@ -1,0 +1,45 @@
+import { test } from "bun:test";
+import assert from "node:assert/strict";
+
+import { parseNameStatus, releaseNoteProblem } from "./release-note";
+
+const problem = (lines: string[]) => releaseNoteProblem(parseNameStatus(lines.join("\n")));
+
+test("a shipped change needs a fragment", () => {
+	assert.match(
+		problem([
+			"M\tkernel/backend/src/modules/system/routes.ts",
+			"A\tinfrastructure/helm/ryot/values.yaml",
+		]) ?? "",
+		/kernel\/backend\/src\/modules\/system\/routes\.ts, infrastructure\/helm\/ryot\/values\.yaml/,
+	);
+	assert.match(problem(["M\tDockerfile"]) ?? "", /without a release-note fragment/);
+});
+
+test("an added or edited fragment satisfies the check", () => {
+	assert.equal(
+		problem(["M\tplugins/media/backend/sync.ts", "A\t.changes/plex-sync.md"]),
+		undefined,
+	);
+	assert.equal(
+		problem(["M\tplugins/media/backend/sync.ts", "M\t.changes/plex-sync.md"]),
+		undefined,
+	);
+});
+
+test("a release that also updates translations satisfies the check", () => {
+	const translation = "M\tpackages/kernel-messages/messages/de.json";
+	assert.equal(
+		problem([translation, "D\t.changes/plex-sync.md", "A\treleases/11.1.0/_release.md"]),
+		undefined,
+	);
+	assert.notEqual(problem([translation, "M\treleases/11.0.0/_release.md"]), undefined);
+});
+
+test("removing a fragment or editing the guide does not satisfy the check", () => {
+	assert.notEqual(
+		problem(["M\tkernel/client/src/main.tsx", "D\t.changes/plex-sync.md"]),
+		undefined,
+	);
+	assert.notEqual(problem(["M\tkernel/client/src/main.tsx", "M\t.changes/README.md"]), undefined);
+});

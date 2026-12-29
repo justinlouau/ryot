@@ -1,0 +1,58 @@
+---
+title: Navigation
+description: Choose which pages appear in the sidebar and in what order, and what search includes.
+sidebar:
+  label: Navigation
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+The sidebar starts with **Home**, **Search** and **Ask Ryo**. Below them is your list of pages,
+grouped by the plugin they belong to and in the order you choose. A new account starts with the main
+trackers, such as Shows, Books, Movies and Workouts, then Calendar, Collections and Analytics under
+**General**. If you add several extra pages, such as People and Movie series, they're folded under
+**More** in their group. Select your name at the bottom to open **Settings**.
+
+On a phone, the bar at the bottom shows Home, your first two pages, Search and **More**, which
+opens the full list.
+
+## Edit navigation
+
+<Steps>
+
+1. Select **Edit navigation** in the sidebar. On a phone, select **More** first.
+2. Add a page with **+** or remove one with **−**. Drag the handle to change the order.
+3. Select **Save changes**, or **Save** on a phone.
+
+</Steps>
+
+**Home**, **Search** and **Ask Ryo** are listed under **At the top**, where you can remove the ones
+you don't use. They keep working without their place in the sidebar:
+
+- **Home**: Ryot opens on the first page in your list instead, or on Home if the list is empty. An
+  [app](/concepts/apps#change-an-app) set to open on **Session** or **Photos** still does. You can
+  still find Home with search.
+- **Search**: press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>⌘</kbd>+<kbd>K</kbd> on a Mac). On a phone
+  without a keyboard, add it back to search.
+- **Ask Ryo**: press <kbd>Ctrl</kbd>+<kbd>J</kbd> (<kbd>⌘</kbd>+<kbd>J</kbd> on a Mac), or open your
+  conversations from search.
+
+Your trackers are listed first. Other pages, such as the Media and Fitness home pages or
+**Workout templates**, are under **More pages**.
+
+- **New tracker** creates a [tracker](/concepts/trackers) of your own, or adds pages from trackers
+  you already have.
+- **Manage trackers** opens the **Trackers** page.
+- **Reset to defaults** brings back the suggested pages and everything at the top.
+
+After you save, **Undo** puts the previous order back. If you changed the sidebar on another device
+while editing, check the latest choices before you save over them.
+
+Removing a page keeps everything you recorded there. You can still reach it from a link, or with
+**Everywhere** in [search](/concepts/search). To stop a plugin altogether, pause it in **Settings**,
+then **Plugins**; see [Manage a plugin](/plugins/installing#manage-a-plugin).
+
+## Ask Ryo
+
+Try "Show only Movies, Books, Workouts and Measurements, in that order." [Ryo](/concepts/ryo) shows
+you the new order and applies it once you approve. Select **Undo** to put the previous order back.

@@ -1,0 +1,24 @@
+{
+	"name": "@ryot-io/umami",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./server": "./src/server.ts",
+		"./browser": "./src/browser.ts",
+		"./traffic": "./src/traffic.ts"
+	},
+	"scripts": {
+		"check": "ryot-check",
+		"fix": "ryot-fix",
+		"test": "ryot-test"
+	},
+	"dependencies": {
+		"@ryot-io/ts-utils": "workspace:*",
+		"effect": "catalog:",
+		"web-vitals": "6.2.3"
+	},
+	"devDependencies": {
+		"@ryot-io/testing": "workspace:*",
+		"bun-types": "catalog:"
+	}
+}

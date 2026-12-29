@@ -1,0 +1,68 @@
+import { createRyotQuery, type RyotQuery } from "@ryot-io/plugin-client-sdk/react";
+import type { Recipe } from "@ryot-io/plugin-kit/ryotql";
+import type { PluginIdentityReference } from "@ryot-io/plugin-kit/schema";
+import type { ReactNode } from "react";
+
+import { PLUGIN_PACKAGE_ID } from "../../shared/plugin-identity";
+import type { mediaEntityParameters } from "../../shared/query-parameters";
+import { useMediaMessages } from "../messages";
+import { type MediaCursorPage, mediaCursorPageError } from "./cursor-page-state";
+import { MediaCursorPages } from "./cursor-pages";
+import { MediaDetailModalButton } from "./detail-modal";
+
+const HISTORY_PAGE_SIZE = 100;
+
+export type MediaHistoryRecipe<Event> = (input: {
+	readonly reference: PluginIdentityReference;
+}) => Recipe<MediaCursorPage<Event>, typeof mediaEntityParameters.schema>;
+
+type HistoryPageInput = { readonly entityId: string; readonly after: null | string };
+
+export const createMediaHistoryQuery = <Event,>(
+	recipe: MediaHistoryRecipe<Event>,
+	visible: (events: readonly Event[]) => readonly string[],
+) =>
+	createRyotQuery<HistoryPageInput, MediaCursorPage<Event>>(
+		({ input, client }) =>
+			client.data.query(
+				recipe({ reference: client.pluginIdentity(PLUGIN_PACKAGE_ID) }),
+				{ entityId: input.entityId },
+				{ pages: { history: { limit: HISTORY_PAGE_SIZE, after: input.after ?? undefined } } },
+			),
+		{
+			entityWatch: ({ data, input }) => ({
+				foreground: [input.entityId],
+				visible: data === undefined ? [] : visible(data.items),
+			}),
+		},
+	);
+
+export function MediaHistoryButton<Event>(props: {
+	readonly entityId: string;
+	readonly renderItems: (items: readonly Event[]) => ReactNode;
+	readonly query: RyotQuery<HistoryPageInput, MediaCursorPage<Event>>;
+}) {
+	const text = useMediaMessages();
+	return (
+		<MediaDetailModalButton
+			title={text("history.title")}
+			closeLabel={text("history.close")}
+			triggerLabel={text("history.view")}
+		>
+			<div role="list" className="flex flex-col gap-5" aria-label={text("history.title")}>
+				<MediaCursorPages
+					assets={() => []}
+					query={props.query}
+					renderItems={props.renderItems}
+					input={{ entityId: props.entityId }}
+					getPageInput={(input, after) => ({ ...input, after })}
+					copy={{
+						empty: text("history.empty"),
+						loading: { title: text("activity.loading") },
+						error: mediaCursorPageError(text, "activities"),
+					}}
+				/>
+			</div>
+		</MediaDetailModalButton>
+	);
+}

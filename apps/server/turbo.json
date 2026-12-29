@@ -1,0 +1,8 @@
+{
+	"extends": ["//"],
+	"tasks": {
+		"build:production": { "cache": false, "env": ["RYOT_VERSION"], "dependsOn": ["^build"] },
+		"dev": { "dependsOn": ["^build"] },
+		"build": { "env": ["RYOT_VERSION"], "outputs": ["dist/**"] }
+	}
+}

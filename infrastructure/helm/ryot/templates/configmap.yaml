@@ -1,0 +1,15 @@
+{{- include "ryot.validate" . -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ryot.fullname" . }}
+  labels:
+    {{- include "ryot.labels" . | nindent 4 }}
+data:
+  TZ: {{ .Values.config.timezone | quote }}
+  DISABLE_TELEMETRY: {{ .Values.config.disableTelemetry | quote }}
+  USERS_ALLOW_REGISTRATION: {{ .Values.config.usersAllowRegistration | quote }}
+  FRONTEND_URL: {{ .Values.config.frontendUrl | quote }}
+  {{- range $key, $val := .Values.config.extraEnv }}
+  {{ $key }}: {{ $val | quote }}
+  {{- end }}

@@ -1,0 +1,486 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "827b4deb-7582-4c57-bf7e-18f86a8cb171",
+	"prevIds": ["b7ed121e-4299-47b0-bc7e-0f0240b1b503"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "plugin_cron_slot"],
+			"writes": [
+				"s|tbl|public.plugin_cron_slot",
+				"n|tbl|public.plugin_cron_slot",
+				"e|tbl|public.plugin_cron_slot",
+				"n|rel|public.plugin_cron_slot",
+				"n|type|public.plugin_cron_slot",
+				"n|rel|public.plugin_cron_slot_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "automation_trigger", "payload_digest"],
+			"writes": [
+				"s|col|public.automation_trigger.payload_digest",
+				"n|col|public.automation_trigger.payload_digest",
+				"e|col|public.automation_trigger.payload_digest"
+			],
+			"reads": ["n|tbl|public.automation_trigger", "n|sch|public"]
+		},
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "definition_entity_schema", "freshness_properties"],
+			"writes": [
+				"s|col|public.definition_entity_schema.freshness_properties",
+				"n|col|public.definition_entity_schema.freshness_properties",
+				"e|col|public.definition_entity_schema.freshness_properties"
+			],
+			"reads": ["n|tbl|public.definition_entity_schema", "n|sch|public"]
+		},
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "derived_fold_signature", "signature_hash"],
+			"writes": [
+				"s|col|public.derived_fold_signature.signature_hash",
+				"n|col|public.derived_fold_signature.signature_hash",
+				"e|col|public.derived_fold_signature.signature_hash"
+			],
+			"reads": ["n|tbl|public.derived_fold_signature", "n|sch|public"]
+		},
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "entity", "interest_until"],
+			"writes": [
+				"s|col|public.entity.interest_until",
+				"n|col|public.entity.interest_until",
+				"e|col|public.entity.interest_until"
+			],
+			"reads": ["n|tbl|public.entity", "n|sch|public"]
+		},
+		{
+			"statementType": "drop_column",
+			"statementTarget": ["column", "public", "derived_fold_signature", "signature"],
+			"writes": [
+				"s|col|public.derived_fold_signature.signature",
+				"n|col|public.derived_fold_signature.signature",
+				"e|col|public.derived_fold_signature.signature"
+			],
+			"reads": ["n|tbl|public.derived_fold_signature", "n|sch|public"]
+		},
+		{
+			"statementType": "drop_column",
+			"statementTarget": ["column", "public", "signal_schedule_delivery", "trigger_id"],
+			"writes": [
+				"s|col|public.signal_schedule_delivery.trigger_id",
+				"n|col|public.signal_schedule_delivery.trigger_id",
+				"e|col|public.signal_schedule_delivery.trigger_id"
+			],
+			"reads": ["n|tbl|public.signal_schedule_delivery", "n|sch|public"]
+		},
+		{
+			"statementType": "recreate_index",
+			"statementTarget": ["index", "public", "entity", "entity_check_after_idx"],
+			"writes": [
+				"s|idx|public.entity_check_after_idx",
+				"n|idx|public.entity_check_after_idx",
+				"e|idx|public.entity_check_after_idx",
+				"n|rel|public.entity_check_after_idx"
+			],
+			"reads": [
+				"n|tbl|public.entity",
+				"n|sch|public",
+				"n|col|public.entity.check_after",
+				"n|col|public.entity.id"
+			],
+			"sharedWrites": [],
+			"sqlHash": "22735c74426ceb50"
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"automation_trigger",
+				"automation_trigger_payload_idx"
+			],
+			"writes": [
+				"s|idx|public.automation_trigger_payload_idx",
+				"n|idx|public.automation_trigger_payload_idx",
+				"e|idx|public.automation_trigger_payload_idx",
+				"n|rel|public.automation_trigger_payload_idx"
+			],
+			"reads": [
+				"n|tbl|public.automation_trigger",
+				"n|sch|public",
+				"n|col|public.automation_trigger.created_at",
+				"n|col|public.automation_trigger.id"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "script_run", "script_run_live_trigger_idx"],
+			"writes": [
+				"s|idx|public.script_run_live_trigger_idx",
+				"n|idx|public.script_run_live_trigger_idx",
+				"e|idx|public.script_run_live_trigger_idx",
+				"n|rel|public.script_run_live_trigger_idx"
+			],
+			"reads": ["n|tbl|public.script_run", "n|sch|public", "n|col|public.script_run.trigger_id"]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": ["index", "public", "workflow_execution", "workflow_execution_record_idx"],
+			"writes": [
+				"s|idx|public.workflow_execution_record_idx",
+				"n|idx|public.workflow_execution_record_idx",
+				"e|idx|public.workflow_execution_record_idx",
+				"n|rel|public.workflow_execution_record_idx"
+			],
+			"reads": [
+				"n|tbl|public.workflow_execution",
+				"n|sch|public",
+				"n|col|public.workflow_execution.cleared_at"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "plugin_cron_slot"],
+			"writes": [
+				"s|fk|public.plugin_cron_slot.plugin_cron_slot_installation_id_plugin_installation_id_fkey",
+				"n|fk|public.plugin_cron_slot.plugin_cron_slot_installation_id_plugin_installation_id_fkey",
+				"e|fk|public.plugin_cron_slot.plugin_cron_slot_installation_id_plugin_installation_id_fkey",
+				"n|con|public.plugin_cron_slot.plugin_cron_slot_installation_id_plugin_installation_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.plugin_cron_slot",
+				"n|sch|public",
+				"n|tbl|public.plugin_installation",
+				"n|sch|public",
+				"n|col|public.plugin_cron_slot.installation_id",
+				"n|col|public.plugin_installation.id",
+				"e|uniqueness|public.plugin_installation.id"
+			]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "plugin_cron_slot"],
+			"writes": [
+				"s|fk|public.plugin_cron_slot.plugin_cron_slot_plugin_id_plugin_id_fkey",
+				"n|fk|public.plugin_cron_slot.plugin_cron_slot_plugin_id_plugin_id_fkey",
+				"e|fk|public.plugin_cron_slot.plugin_cron_slot_plugin_id_plugin_id_fkey",
+				"n|con|public.plugin_cron_slot.plugin_cron_slot_plugin_id_plugin_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.plugin_cron_slot",
+				"n|sch|public",
+				"n|tbl|public.plugin",
+				"n|sch|public",
+				"n|col|public.plugin_cron_slot.plugin_id",
+				"n|col|public.plugin.id",
+				"e|uniqueness|public.plugin.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "plugin_cron_slot",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "automation_trigger",
+				"name": "payload_digest",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "definition_entity_schema",
+				"name": "freshness_properties",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 1,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "derived_fold_signature",
+				"name": "signature_hash",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "entity",
+				"name": "interest_until",
+				"type": "timestamp(3) with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "now() + interval '7 days'",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "target",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "slot",
+				"type": "timestamp(3) with time zone",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "pending",
+				"type": "boolean",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "installation_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "plugin_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "automation_trigger",
+				"name": "automation_trigger_payload_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "created_at",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					},
+					{
+						"value": "id",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": false,
+				"where": "\"payload\" is not null",
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "script_run",
+				"name": "script_run_live_trigger_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "trigger_id",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": false,
+				"where": "\"status\" in ('queued', 'running')",
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "workflow_execution",
+				"name": "workflow_execution_record_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "cleared_at",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": false,
+				"where": "\"cleared_at\" is not null and \"workflow_name\" = \"root_workflow_name\" and \"execution_id\" = \"root_execution_id\"",
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "plugin_cron_slot_installation_id_plugin_installation_id_fkey",
+				"nameExplicit": false,
+				"columns": ["installation_id"],
+				"schemaTo": "public",
+				"tableTo": "plugin_installation",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "CASCADE",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "plugin_cron_slot_plugin_id_plugin_id_fkey",
+				"nameExplicit": false,
+				"columns": ["plugin_id"],
+				"schemaTo": "public",
+				"tableTo": "plugin",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "CASCADE",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "plugin_cron_slot",
+				"name": "plugin_cron_slot_pkey",
+				"columns": ["target"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{ "op": "drop", "key": "columns\u0000[\"public\",\"derived_fold_signature\",\"signature\"]" },
+		{
+			"op": "drop",
+			"key": "columns\u0000[\"public\",\"signal_schedule_delivery\",\"trigger_id\"]"
+		},
+		{
+			"op": "alter",
+			"key": "indexes\u0000[\"public\",\"entity_check_after_idx\"]",
+			"set": {
+				"columns": [
+					{
+						"value": "check_after",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					},
+					{
+						"value": "id",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				]
+			}
+		}
+	]
+}

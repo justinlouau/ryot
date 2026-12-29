@@ -1,0 +1,2 @@
+-- Every account imported from v10 has both flags, and it has not seen the notes of 11.0.0.
+UPDATE "user" SET "release_notes_seen_version" = '11.0.0' WHERE "release_notes_seen_version" IS NULL AND "created_at" > '2026-12-27T19:15:34Z' AND NOT ("email_verified" AND "getting_started_dismissed");

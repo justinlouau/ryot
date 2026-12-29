@@ -1,0 +1,259 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "4611f40c-c770-4cab-a9ef-c2285c5bc5c2",
+	"prevIds": ["91ea1485-b3f1-40a2-8026-11f0708e69a3"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "relationship_count"],
+			"writes": [
+				"s|tbl|public.relationship_count",
+				"n|tbl|public.relationship_count",
+				"e|tbl|public.relationship_count",
+				"n|rel|public.relationship_count",
+				"n|type|public.relationship_count",
+				"n|rel|public.relationship_count_pkey"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"relationship_count",
+				"relationship_count_source_schema_idx"
+			],
+			"writes": [
+				"s|idx|public.relationship_count_source_schema_idx",
+				"n|idx|public.relationship_count_source_schema_idx",
+				"e|idx|public.relationship_count_source_schema_idx",
+				"n|rel|public.relationship_count_source_schema_idx"
+			],
+			"reads": [
+				"n|tbl|public.relationship_count",
+				"n|sch|public",
+				"n|col|public.relationship_count.source_entity_id",
+				"n|col|public.relationship_count.relationship_schema_slug"
+			]
+		},
+		{
+			"statementType": "create_index",
+			"statementTarget": [
+				"index",
+				"public",
+				"relationship_count",
+				"relationship_count_unsettled_idx"
+			],
+			"writes": [
+				"s|idx|public.relationship_count_unsettled_idx",
+				"n|idx|public.relationship_count_unsettled_idx",
+				"e|idx|public.relationship_count_unsettled_idx",
+				"n|rel|public.relationship_count_unsettled_idx"
+			],
+			"reads": [
+				"n|tbl|public.relationship_count",
+				"n|sch|public",
+				"n|col|public.relationship_count.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "relationship_count",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "user_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "count",
+				"type": "integer",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "source_entity_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "relationship_schema_plugin_id",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "relationship_schema_slug",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "settled",
+				"type": "boolean",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": "false",
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "id",
+				"type": "bigint",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": {
+					"type": "always",
+					"name": "relationship_count_id_seq",
+					"increment": "1",
+					"startWith": "1",
+					"minValue": "1",
+					"maxValue": "9223372036854775807",
+					"cache": 1,
+					"cycle": false
+				},
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "relationship_count_source_schema_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "source_entity_id",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					},
+					{
+						"value": "relationship_schema_slug",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": false,
+				"where": null,
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "relationship_count_unsettled_idx",
+				"nameExplicit": true,
+				"columns": [
+					{
+						"value": "id",
+						"isExpression": false,
+						"asc": true,
+						"nullsFirst": false,
+						"opclass": null
+					}
+				],
+				"isUnique": false,
+				"where": "not \"settled\"",
+				"with": "",
+				"method": "btree",
+				"entityType": "indexes"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "relationship_count",
+				"name": "relationship_count_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		}
+	]
+}

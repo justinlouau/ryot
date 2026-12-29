@@ -1,0 +1,37 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "8bc8b936-2c8f-416a-8b02-92a95baaefbd",
+	"prevIds": ["e58905aa-6b43-4d45-8c7d-6399a4fbcfdc"],
+	"footprints": [
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "import_run", "completes"],
+			"writes": [
+				"s|col|public.import_run.completes",
+				"n|col|public.import_run.completes",
+				"e|col|public.import_run.completes"
+			],
+			"reads": ["n|tbl|public.import_run", "n|sch|public"]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "import_run",
+				"name": "completes",
+				"type": "jsonb",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		}
+	]
+}

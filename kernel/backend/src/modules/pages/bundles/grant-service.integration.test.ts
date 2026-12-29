@@ -1,0 +1,38 @@
+import { expect } from "bun:test";
+
+import { UserId } from "@ryot-io/contract/schema/brands";
+import { withLayer } from "@ryot-io/testing/effect-test";
+import { Effect, Layer } from "effect";
+
+import { TransientValues } from "#platform/transient-values";
+import { isolatedDatabaseLayer } from "#testing/isolated-database";
+
+import { ClientArtifactGrantService } from "./grant-service";
+
+const grantServiceLayer = ClientArtifactGrantService.layer.pipe(
+	Layer.provideMerge(TransientValues.layer),
+	Layer.provideMerge(isolatedDatabaseLayer("artifact_grants")),
+);
+
+withLayer(grantServiceLayer).effect(
+	"reuses grants only for the same user and artifact and rejects expired or malformed tokens",
+	() => {
+		const user = UserId.make("user-1");
+		const other = UserId.make("user-2");
+		return Effect.gen(function* () {
+			const grants = yield* ClientArtifactGrantService;
+			const first = yield* grants.issue(user, "artifact-A");
+			expect((yield* grants.issue(user, "artifact-A")).token).toBe(first.token);
+			expect((yield* grants.issue(other, "artifact-A")).token).not.toBe(first.token);
+			expect((yield* grants.issue(user, "artifact-B")).token).not.toBe(first.token);
+			expect(yield* grants.resolve(first.token)).toEqual({
+				userId: user,
+				artifactHash: "artifact-A",
+			});
+			expect(yield* grants.resolve("bad")).toBeNull();
+			yield* (yield* TransientValues).remove(`ryot:client-artifacts:grant:${first.grantId}`);
+			expect(yield* grants.resolve(first.token)).toBeNull();
+			expect((yield* grants.issue(user, "artifact-A")).token).not.toBe(first.token);
+		});
+	},
+);

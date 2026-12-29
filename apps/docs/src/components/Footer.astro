@@ -1,0 +1,106 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+import { feedbackLimit, feedbackReasons } from "@ryot-io/product-facts/feedback";
+
+const page = "/" + Astro.locals.starlightRoute.entry.id;
+---
+
+<div data-doc-page={page} data-pagefind-ignore>
+	{
+		page !== "/404" && (
+			<form hidden id="docs-feedback">
+				<div class="choices">
+					<strong>Was this page helpful?</strong>
+					<button type="submit" value="yes">Yes</button>
+					<button type="button" aria-expanded="false" aria-controls="feedback-details">No</button>
+				</div>
+				<div id="feedback-details" hidden>
+					<label>
+						What could we improve?
+						<select name="reason">
+							<option value="">Choose a reason (optional)</option>
+							{Object.entries(feedbackReasons).map(([key, label]) => (
+								<option value={key}>{label}</option>
+							))}
+						</select>
+					</label>
+					<label>
+						Tell us more (optional)
+						<textarea name="comment" rows="3" maxlength={feedbackLimit}></textarea>
+					</label>
+					<p>
+						Leave out personal details, passwords and access keys.{" "}
+						<a href="https://ryot.io/privacy#website">Privacy policy</a>
+					</p>
+					<button type="submit" value="no">Send feedback</button>
+				</div>
+				<p role="status"></p>
+			</form>
+		)
+	}
+</div>
+<Default />
+
+<script>
+	import "../analytics";
+</script>
+
+<style>
+	form {
+		margin-top: 2.5rem;
+		border-top: 1px solid var(--border);
+		padding-top: 1.5rem;
+	}
+	.choices {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	strong {
+		margin-right: 0.5rem;
+		color: var(--text);
+	}
+	button, textarea, select {
+		border: 1px solid var(--border-strong);
+		border-radius: var(--r-md);
+		background: var(--surface);
+		color: var(--text);
+		font: inherit;
+		padding: 0.5rem 1rem;
+	}
+	button {
+		font-weight: 600;
+		cursor: pointer;
+	}
+	button:hover, button[aria-expanded="true"] {
+		background: var(--brand-soft);
+		border-color: var(--brand);
+	}
+	#feedback-details:not([hidden]) {
+		display: grid;
+		gap: 1rem;
+		margin-top: 1rem;
+		max-width: 34rem;
+	}
+	#feedback-details button {
+		justify-self: start;
+		background: var(--brand);
+		color: var(--bg);
+	}
+	select, textarea {
+		display: block;
+		margin-top: 0.35rem;
+		width: 100%;
+	}
+	p {
+		font-size: var(--sl-text-sm);
+		color: var(--text-muted);
+	}
+	a {
+		color: var(--brand-text);
+	}
+	[role="status"]:not(:empty) {
+		margin-top: 0.75rem;
+	}
+</style>

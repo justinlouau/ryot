@@ -1,0 +1,1 @@
+ALTER TABLE "entity_enrichment_request" ADD COLUMN "attempt_started_at" timestamp(3) with time zone;

@@ -1,0 +1,63 @@
+{
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "b7ed121e-4299-47b0-bc7e-0f0240b1b503",
+	"prevIds": ["8bc8b936-2c8f-416a-8b02-92a95baaefbd"],
+	"footprints": [
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "upgrade_outcome", "occurred_at"],
+			"writes": [
+				"s|col|public.upgrade_outcome.occurred_at",
+				"n|col|public.upgrade_outcome.occurred_at",
+				"e|col|public.upgrade_outcome.occurred_at"
+			],
+			"reads": ["n|tbl|public.upgrade_outcome", "n|sch|public"]
+		},
+		{
+			"statementType": "add_column",
+			"statementTarget": ["column", "public", "upgrade_outcome", "detail"],
+			"writes": [
+				"s|col|public.upgrade_outcome.detail",
+				"n|col|public.upgrade_outcome.detail",
+				"e|col|public.upgrade_outcome.detail"
+			],
+			"reads": ["n|tbl|public.upgrade_outcome", "n|sch|public"]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "upgrade_outcome",
+				"name": "occurred_at",
+				"type": "timestamp(3) with time zone",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "upgrade_outcome",
+				"name": "detail",
+				"type": "jsonb",
+				"typeSchema": null,
+				"notNull": false,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		}
+	]
+}
