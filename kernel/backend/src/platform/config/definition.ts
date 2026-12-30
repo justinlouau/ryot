@@ -432,11 +432,13 @@ export const appConfigDefinition = defineConfig(
 				hostUrl: stringField({
 					label: "Umami host URL",
 					envKey: "UMAMI_HOST_URL",
+					defaultValue: "",
 					description: "Origin of the Umami instance that receives analytics events",
 				}),
 				websiteId: stringField({
 					label: "Umami website ID",
 					envKey: "UMAMI_WEBSITE_ID",
+					defaultValue: "",
 					description: "Umami website identifier reported alongside analytics events",
 				}),
 			},

@@ -1,4 +1,4 @@
-export const recipient = "https://umami.diptesh.me";
+export const recipient = "";
 export const landing = "65cf9bb3-381b-4ea4-b87d-b40a23a0204f";
 export const documentation = "fc1195f5-a3d3-41d7-9c94-022e4e6c1c1b";
 

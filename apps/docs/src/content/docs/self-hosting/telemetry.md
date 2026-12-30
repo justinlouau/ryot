@@ -11,7 +11,7 @@ select a country, open **Settings**, then **Account**, and go to **Privacy**. Th
 separate from Ryo and plugin permissions.
 
 Your app sends approved activity to your own server. That server sends daily totals to the Umami
-address shown when you choose. Docker uses Ryot’s Umami service at `https://umami.diptesh.me`.
+address shown when you choose. Docker uses Ryot's Umami service as configured by `UMAMI_HOST_URL`.
 If the address or Umami website changes, Ryot asks everyone who agreed again. People who
 declined aren't asked.
 
