@@ -35,7 +35,7 @@ COPY . .
 RUN bun install --frozen-lockfile
 
 # Install platform-specific native bindings for the runtime
-RUN bun add --save-dev @rolldown/binding-linux-arm64-gnu
+RUN bun add --save-dev @rolldown/binding-linux-arm64-gnu @rolldown/binding-linux-x64-gnu
 
 # Build all workspace packages in dependency order (includes plugins, compiler, sandbox)
 RUN bun turbo run build
