@@ -294,6 +294,12 @@ const server = group(
 			envKey: "SERVER_DISABLE_PUBLICATIONS",
 			description: "Disable publishing and visitor access to shared pages",
 		}),
+		disableSandbox: booleanField({
+			defaultValue: false,
+			label: "Disable sandbox",
+			envKey: "SERVER_DISABLE_SANDBOX",
+			description: "Disable plugin/script sandbox (for environments without sidecar support)",
+		}),
 		proKeyVerificationUrl: stringField({
 			hidden: true,
 			label: "Pro key verification URL",

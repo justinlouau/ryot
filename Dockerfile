@@ -63,7 +63,7 @@ RUN bash apps/compiler/stage.sh /tmp/stage
 
 # Stage the sandbox binaries that the sandbox build produced
 RUN mkdir -p /tmp/stage/sandbox && \
-    cp -R kernel/sandbox/dist /tmp/stage/sandbox/dist 2>/dev/null || true && \
+    cp -R kernel/sandbox/dist /tmp/stage/sandbox/dist && \
     cp kernel/sandbox/native/provision.sh /tmp/stage/sandbox/ && \
     mkdir -p /tmp/stage/compiler
 
@@ -91,13 +91,24 @@ RUN mkdir -p /home/ryot/logs /home/ryot/plugins /home/ryot/storage /home/ryot/tm
     useradd -u 1001 -g 1001 -M -s /bin/bash ryot-backend 2>/dev/null || true && \
     chown -R ryot-backend:ryot-backend /home/ryot
 
+# Provision the sandbox launcher, sidecar and snapshots (must run as root).
+# provision.sh installs the launcher at /usr/local/libexec/ryot-sandbox-launcher
+# (setuid) and the sidecar at /home/ryot/sandboxd, creates /run/ryot-sandboxd,
+# and ensures ryot-backend (1001) / ryot-sandboxd (1002) users exist.
+COPY --from=builder /tmp/stage/sandbox /tmp/ryot-sandboxd
+RUN bash /tmp/ryot-sandboxd/provision.sh \
+    /tmp/ryot-sandboxd/dist/ryot-sandbox-launcher \
+    /tmp/ryot-sandboxd/dist/ryot-sandboxd \
+    /tmp/ryot-sandboxd/dist/snapshots \
+    && rm -rf /tmp/ryot-sandboxd \
+    && chown -R ryot-backend:ryot-backend /home/ryot/logs /home/ryot/plugins /home/ryot/storage /home/ryot/tmp /home/ryot/work
+
 USER 1001:1001
 
 # Copy built artefacts from the builder
 COPY --from=builder --chown=ryot-backend:ryot-backend /tmp/stage/home/dist        ./dist
 COPY --from=builder --chown=ryot-backend:ryot-backend /tmp/stage/home/plugins      ./plugins
 COPY --from=builder --chown=ryot-backend:ryot-backend /tmp/stage/home/release-notes.json ./
-COPY --from=builder --chown=ryot-backend:ryot-backend /tmp/stage/sandbox           ./sandbox
 COPY --from=builder --chown=ryot-backend:ryot-backend /tmp/stage/home/src/drizzle   ./src/drizzle
 COPY --from=builder --chown=ryot-backend:ryot-backend /tmp/stage/home/client        ./client
 COPY --from=builder --chown=ryot-backend:ryot-backend /tmp/stage/compiler           ./compiler

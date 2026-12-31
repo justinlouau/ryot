@@ -172,6 +172,20 @@ export class SandboxSidecarSupervisor extends Context.Service<SandboxSidecarSupe
 	"@ryot-io/sandbox/host/supervisor/SandboxSidecarSupervisor",
 	{
 		make: Effect.gen(function* () {
+			// Allow opting out of sandbox sidecar startup for environments
+			// where the sidecar cannot run (no setuid, unsupported kernel, etc.).
+			if (process.env.SERVER_DISABLE_SANDBOX === "true") {
+				yield* Effect.logWarning(
+					"Sandbox sidecar disabled via SERVER_DISABLE_SANDBOX=1; plugin/script sandboxing unavailable",
+				);
+				return {
+					run: () => Effect.fail(new SandboxRunError({ kind: "resource-unavailable", message: "Sandbox sidecar disabled" })),
+					locate: () => Effect.fail(new SandboxRunError({ kind: "resource-unavailable", message: "Sandbox sidecar disabled" })),
+					reserve: () => Effect.fail(new SandboxRunError({ kind: "resource-unavailable", message: "Sandbox sidecar disabled" })),
+					completeRecovery: () => Effect.succeed({ inline: [], recovered: 0 }),
+					snapshot: () => ({ totalExecutions: 0, activeExecutions: 0, maxActiveExecutions: 0 }),
+				};
+			}
 			const random = yield* SecureRandom.SecureRandom;
 			const { slots } = (yield* SandboxHostConfig).plan;
 			const isolateMemoryBytes = slots * (isolateBytes + SIDECAR_PROTOCOL_LIMITS.messageBytes.run);
