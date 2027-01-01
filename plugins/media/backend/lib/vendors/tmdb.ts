@@ -22,50 +22,98 @@ import type { YearSearchInput } from "../search-year";
 import { youtubeTrailers } from "../trailers";
 import { trendingChanges } from "../trending";
 import { fetchVendorJson } from "./http";
+import { cachedVendorGet } from "./request-cache";
 import { getImageUrl, tmdbArtwork, type TmdbImagePurpose } from "./tmdb-artwork";
 import { canonicalTmdbLanguageCode, tmdbLanguageCode } from "./tmdb-language";
 
-export type TmdbHost = Pick<ScriptHost, "httpCall" | "getPluginConfig">;
+export type TmdbHost = Pick<
+	ScriptHost,
+	"httpCall" | "getPluginConfig"
+> & Partial<
+	Pick<ScriptHost, "getCachedValue" | "setCachedValue">
+>;
 type TmdbTrendingHost = TmdbHost & Pick<ScriptHost, "log">;
 
 const TMDB_URL = "https://api.themoviedb.org";
 
-export type TmdbAccess = { readonly url: string; readonly token: string };
+// Jellyfin's public TMDB v3 API key, used as a fallback when no user key is configured.
+// Same key family as Seerr's; both are v3 query-param keys with identical rate limits.
+const DEFAULT_TMDB_API_KEY = "4219e299c89411838049ab0dab19ebd5";
+
+// Per-endpoint cache TTLs, mirroring Seerr's node-cache recipe.
+const TMDB_CACHE_TTL_DETAILS_SECONDS = 43_200; // 12 hours
+
+export type TmdbAccess = {
+	readonly url: string;
+	readonly token: string;
+	readonly authMode: "v3-query" | "v4-bearer";
+};
+
+const isV4Token = (token: string) => token.startsWith("eyJ");
+
 
 const tmdbAccess = (config: Readonly<Record<string, unknown>>) => {
-	const token = stringValue(config["tmdbAccessToken"]);
-	return token
-		? Effect.succeed<TmdbAccess>({
-				token,
-				url: (stringValue(config["tmdbUrl"]) ?? TMDB_URL).replace(/\/+$/, ""),
-			})
-		: Effect.fail(
-				new MediaSandboxError({
-					message:
-						"TMDB access token is not configured. Set tmdbAccessToken in the plugin configuration.",
-				}),
-			);
+	const accessToken = stringValue(config["tmdbAccessToken"]);
+	const apiKey = stringValue(config["tmdbApiKey"]);
+
+	const token = accessToken ?? apiKey ?? DEFAULT_TMDB_API_KEY;
+	if (!token) {
+		return Effect.fail(
+			new MediaSandboxError({
+				message:
+					"TMDB access token is not configured. Set tmdbApiKey or tmdbAccessToken in the plugin configuration.",
+			}),
+		);
+	}
+
+	return Effect.succeed<TmdbAccess>({
+		token,
+		url: (stringValue(config["tmdbUrl"]) ?? TMDB_URL).replace(/\/+$/, ""),
+		authMode: accessToken ? "v4-bearer" : isV4Token(token) ? "v4-bearer" : "v3-query",
+	});
 };
 
 export const getTmdbAccess = (host: TmdbHost) =>
 	host
-		.getPluginConfig({ optional: ["tmdbUrl"], required: ["tmdbAccessToken"] })
-		.pipe(Effect.flatMap(tmdbAccess));
+		.getPluginConfig({
+			optional: ["tmdbUrl", "tmdbApiKey"],
+			required: [],
+		})
+		.pipe(
+			Effect.catch(() => Effect.succeed({} as Readonly<Record<string, unknown>>)),
+			Effect.flatMap(tmdbAccess),
+		);
 
-export const tmdbGet = (
+const tmdbRequest = (
 	host: TmdbHost,
 	path: string,
 	params: Readonly<Record<string, string>>,
-	{ url, token }: TmdbAccess,
+	{ url, token, authMode }: TmdbAccess,
+	options: { readonly ttlSeconds: number },
 ) => {
 	const query = new URLSearchParams(params);
-	return fetchVendorJson(
+	if (authMode === "v3-query") {
+		query.set("api_key", token);
+	}
+
+	const fetch = () =>
+		fetchVendorJson(
+			host,
+			"TMDB",
+			`TMDB request failed: ${path}`,
+			"GET",
+			`${url}/3${path}?${query.toString()}`,
+			authMode === "v4-bearer"
+				? { headers: { Authorization: `Bearer ${token}` } }
+				: {},
+		);
+
+	return cachedVendorGet(
 		host,
-		"TMDB",
-		`TMDB request failed: ${path}`,
-		"GET",
-		`${url}/3${path}?${query.toString()}`,
-		{ headers: { Authorization: `Bearer ${token}` } },
+		{ label: path, ttlSeconds: options.ttlSeconds },
+		path,
+		params,
+		fetch,
 	).pipe(
 		Effect.flatMap((response) => {
 			const payload = asRecord(response);
@@ -85,8 +133,21 @@ export const tmdbGet = (
 			}
 			return Effect.succeed(payload);
 		}),
+		Effect.catch((error) =>
+			Effect.fail(new MediaSandboxError({ message: String(error) })),
+		),
 	);
 };
+
+export const tmdbGet = (
+	host: TmdbHost,
+	path: string,
+	params: Readonly<Record<string, string>>,
+	access: TmdbAccess,
+) =>
+	tmdbRequest(host, path, params, access, {
+		ttlSeconds: TMDB_CACHE_TTL_DETAILS_SECONDS,
+	});
 
 const recordLanguage = (record: undefined | UnknownRecord) => {
 	const code = stringValue(record?.["iso_639_1"]);

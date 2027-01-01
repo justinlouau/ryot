@@ -256,7 +256,7 @@ describe("movie.tmdb sandbox script", () => {
 			);
 			expect(result.coverage).toEqual({ status: "complete" });
 			expect(requests.map(({ pathname, search: query }) => [pathname, query])).toEqual([
-				["/3/movie/1/images", ""],
+				["/3/movie/1/images", "?api_key=4219e299c89411838049ab0dab19ebd5"],
 			]);
 			expect(result.assets.map(({ sourceId }) => sourceId)).toEqual([
 				...posters.map(({ file_path }) => file_path),
@@ -416,6 +416,7 @@ describe("movie.tmdb sandbox script", () => {
 						: { posters: [] },
 				),
 			);
+			(host as any).getPluginConfig = () => Effect.succeed({});
 			const result = yield* runProviderTest(
 				"translate",
 				provider.operations.translate,

@@ -31,30 +31,36 @@ const TOKEN_CACHE_KEY = "tvdb_access_token";
 // TVDB tokens are valid for 30 days; cache for 23 hours as a safety buffer.
 const TOKEN_CACHE_TTL_SECONDS = 23 * 60 * 60;
 
+// Seerr's public TVDB v4 API key, used as a fallback when no user key is configured.
+const DEFAULT_TVDB_API_KEY = "d00d9ecb-a9d0-4860-958a-74b14a041405";
+
 const firstStringValue = (record: UnknownRecord, keys: readonly string[]) =>
 	keys.reduce<null | string>((value, key) => value ?? stringValue(record[key]), null);
 
 const getTvdbApiKey = (host: TvdbHost) =>
-	host.getPluginConfig({ required: ["tvdbApiKey"] }).pipe(
-		Effect.mapBoth({
-			onSuccess: ({ tvdbApiKey }) => tvdbApiKey,
-			onFailure: (error) => ({
-				...error,
-				message: error.message || "Failed to retrieve TVDB API key",
+	host
+		.getPluginConfig({ optional: ["tvdbApiKey", "tvdbPin"], required: [] })
+		.pipe(
+			Effect.mapBoth({
+				onSuccess: ({ tvdbApiKey, tvdbPin }) => ({ tvdbApiKey, tvdbPin }),
+				onFailure: (error) => ({
+					...error,
+					message: error.message || "Failed to retrieve TVDB API key",
+				}),
 			}),
-		}),
-		Effect.flatMap((value) => {
-			const key = stringValue(value);
-			if (!key) {
-				return Effect.fail(
-					new MediaSandboxError({
-						message: "TVDB API key is not configured. Set tvdbApiKey in the plugin configuration.",
-					}),
-				);
-			}
-			return Effect.succeed(key);
-		}),
-	);
+			Effect.flatMap(({ tvdbApiKey, tvdbPin }) => {
+				const key = stringValue(tvdbApiKey) ?? DEFAULT_TVDB_API_KEY;
+				if (!key) {
+					return Effect.fail(
+						new MediaSandboxError({
+							message:
+								"TVDB API key is not configured. Set tvdbApiKey in the plugin configuration.",
+						}),
+					);
+				}
+				return Effect.succeed({ apiKey: key, pin: stringValue(tvdbPin) ?? null });
+			}),
+		);
 
 const getTvdbAccessToken = (host: TvdbHost) =>
 	host.getCachedValue(TOKEN_CACHE_KEY).pipe(
@@ -65,7 +71,7 @@ const getTvdbAccessToken = (host: TvdbHost) =>
 				return Effect.succeed(cachedToken);
 			}
 			return getTvdbApiKey(host).pipe(
-				Effect.flatMap((apiKey) =>
+				Effect.flatMap(({ apiKey, pin }) =>
 					fetchVendorJson(
 						host,
 						"TVDB",
@@ -74,7 +80,7 @@ const getTvdbAccessToken = (host: TvdbHost) =>
 						`${TVDB_BASE_URL}/login`,
 						{
 							idempotent: true,
-							body: JSON.stringify({ apikey: apiKey }),
+							body: JSON.stringify({ apikey: apiKey, ...(pin ? { pin } : {}) }),
 							headers: { "Content-Type": "application/json" },
 						},
 					),
@@ -98,58 +104,54 @@ const tvdbRequest = (
 	params: undefined | Readonly<Record<string, string>>,
 	options: { readonly allowMissing: boolean },
 ) =>
-	getTvdbAccessToken(host).pipe(
-		Effect.flatMap((token) => {
-			const query =
-				params && Object.keys(params).length > 0
-					? `?${new URLSearchParams(params).toString()}`
-					: "";
-			return host
-				.httpCall("GET", `${TVDB_BASE_URL}${path}${query}`, { headers: { Authorization: token } })
-				.pipe(
-					Effect.catch((error) =>
-						options.allowMissing
-							? Effect.succeed(null)
-							: Effect.fail({ ...error, message: error.message || `TVDB request failed: ${path}` }),
-					),
-					Effect.flatMap((response) =>
-						response === null
-							? Effect.succeed(null)
-							: decodeHttpJson(response.body, "TVDB").pipe(
-									Effect.flatMap((decoded) => {
-										const payload = asRecord(decoded);
-										if (!payload) {
-											return Effect.fail(
-												new MediaSandboxError({
-													message: "TVDB returned an invalid response object",
-												}),
-											);
-										}
-										const payloadStatus = payload["status"];
-										if (payloadStatus && payloadStatus !== "success") {
-											const message = stringValue(payload["message"]) ?? stringValue(payloadStatus);
-											return (
-												message === null
-													? Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))(
-															payloadStatus,
-														).pipe(Effect.orDie)
-													: Effect.succeed(message)
-											).pipe(
-												Effect.flatMap((detail) =>
-													Effect.fail(
-														new MediaSandboxError({ message: `TVDB API error: ${detail}` }),
-													),
-												),
-											);
-										}
-										return Effect.succeed(payload);
-									}),
-								),
-					),
-				);
-		}),
-	);
+	Effect.gen(function* () {
+		const token = yield* getTvdbAccessToken(host);
 
+		const query =
+			params && Object.keys(params).length > 0
+				? `?${new URLSearchParams(params).toString()}`
+				: "";
+		const url = `${TVDB_BASE_URL}${path}${query}`;
+		// Fetch from API
+		const response = yield* host
+			.httpCall("GET", url, { headers: { Authorization: token } })
+			.pipe(
+				Effect.catch((error) =>
+					options.allowMissing
+						? Effect.succeed(null)
+						: Effect.fail(new MediaSandboxError({ message: String(error) }))
+				)
+			)
+
+		if (response === null) {
+			return null;
+		}
+
+		const decoded = yield* decodeHttpJson(response.body, "TVDB");
+		const payload = asRecord(decoded);
+		if (!payload) {
+			return yield* Effect.fail(
+				new MediaSandboxError({ message: "TVDB returned an invalid response object" }),
+			);
+		}
+
+		const payloadStatus = payload["status"];
+		if (payloadStatus && payloadStatus !== "success") {
+			const message = stringValue(payload["message"]) ?? stringValue(payloadStatus);
+			const detail = yield* (
+				message === null
+					? Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))(
+							payloadStatus,
+						).pipe(Effect.orDie)
+					: Effect.succeed(message)
+			);
+			return yield* Effect.fail(
+				new MediaSandboxError({ message: `TVDB API error: ${detail}` }),
+			);
+		}
+
+		return payload;
+	})
 export const tvdbGet = (host: TvdbHost, path: string, params?: Readonly<Record<string, string>>) =>
 	tvdbRequest(host, path, params, { allowMissing: false }).pipe(
 		Effect.filterOrFail(

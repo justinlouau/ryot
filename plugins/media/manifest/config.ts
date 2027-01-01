@@ -23,10 +23,20 @@ const mediaConfigDefinition = definePluginConfig(PLUGIN_PACKAGE_ID, {
 		label: catalogMessage("property.spotify-client-id"),
 		description: "Client ID for Spotify metadata & accounts",
 	}),
+	tmdbApiKey: stringField({
+		secret: true,
+		label: catalogMessage("property.tmdb-api-key"),
+		description: "API key (v3) or access token (v4) used to access TMDB metadata",
+	}),
 	tvdbApiKey: stringField({
 		secret: true,
 		label: catalogMessage("property.tvdb-api-key"),
 		description: "API key used to access TVDB metadata",
+	}),
+	tvdbPin: stringField({
+		secret: true,
+		label: catalogMessage("property.tvdb-pin"),
+		description: "PIN used with the TVDB API key for authentication",
 	}),
 	malClientId: stringField({
 		label: catalogMessage("property.myanimelist-client-id"),

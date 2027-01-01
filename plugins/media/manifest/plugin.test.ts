@@ -76,6 +76,8 @@ it("permits Cover Art Archive redirect hops without applying the MusicBrainz lim
 
 it("keeps provider secrets private and limits outbound server URLs to declared settings", () => {
 	expect(mediaPlugin.configSchema.fields.tmdbAccessToken?.secret).toBe(true);
+	expect(mediaPlugin.configSchema.fields.tmdbApiKey?.secret).toBe(true);
+	expect(mediaPlugin.configSchema.fields.tvdbPin?.secret).toBe(true);
 	expect(mediaPlugin.configSchema.fields.anilistClientSecret?.secret).toBe(true);
 	expect(pluginNetworkAccess({ ...declaredManifest, scripts: [] }).serverUrlFields).toMatchObject({
 		config: ["tmdbUrl"],

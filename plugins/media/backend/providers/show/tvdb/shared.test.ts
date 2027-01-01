@@ -32,7 +32,7 @@ describe("show.tvdb sandbox script", () => {
 					return Effect.succeed(null);
 				},
 				getPluginConfig: ({ required: keys = [] }) => {
-					expect(keys).toEqual(["tvdbApiKey"]);
+					expect(keys).toEqual([]);
 					return Effect.succeed({ tvdbApiKey: "test-api-key" });
 				},
 				httpCall: (_method, url) => {
