@@ -7,6 +7,7 @@ import { languageCodeForIso6393 } from "@ryot-io/plugin-kit/languages";
 
 import type { CreditRoleCode } from "../../../shared/credit-roles";
 import { isCreditInventoryArray } from "../credit-inventory";
+import { mediaFailureMessage } from "../error-message";
 import { MediaSandboxError } from "../failures";
 import { cacheBestEffort } from "../host";
 import { normalizePlainDescription } from "../plain-description";
@@ -38,29 +39,26 @@ const firstStringValue = (record: UnknownRecord, keys: readonly string[]) =>
 	keys.reduce<null | string>((value, key) => value ?? stringValue(record[key]), null);
 
 const getTvdbApiKey = (host: TvdbHost) =>
-	host
-		.getPluginConfig({ optional: ["tvdbApiKey", "tvdbPin"], required: [] })
-		.pipe(
-			Effect.mapBoth({
-				onSuccess: ({ tvdbApiKey, tvdbPin }) => ({ tvdbApiKey, tvdbPin }),
-				onFailure: (error) => ({
-					...error,
-					message: error.message || "Failed to retrieve TVDB API key",
-				}),
+	host.getPluginConfig({ optional: ["tvdbApiKey", "tvdbPin"], required: [] }).pipe(
+		Effect.mapBoth({
+			onSuccess: ({ tvdbApiKey, tvdbPin }) => ({ tvdbApiKey, tvdbPin }),
+			onFailure: (error) => ({
+				...error,
+				message: error.message || "Failed to retrieve TVDB API key",
 			}),
-			Effect.flatMap(({ tvdbApiKey, tvdbPin }) => {
-				const key = stringValue(tvdbApiKey) ?? DEFAULT_TVDB_API_KEY;
-				if (!key) {
-					return Effect.fail(
-						new MediaSandboxError({
-							message:
-								"TVDB API key is not configured. Set tvdbApiKey in the plugin configuration.",
-						}),
-					);
-				}
-				return Effect.succeed({ apiKey: key, pin: stringValue(tvdbPin) ?? null });
-			}),
-		);
+		}),
+		Effect.flatMap(({ tvdbApiKey, tvdbPin }) => {
+			const key = stringValue(tvdbApiKey) ?? DEFAULT_TVDB_API_KEY;
+			if (!key) {
+				return Effect.fail(
+					new MediaSandboxError({
+						message: "TVDB API key is not configured. Set tvdbApiKey in the plugin configuration.",
+					}),
+				);
+			}
+			return Effect.succeed({ apiKey: key, pin: stringValue(tvdbPin) ?? null });
+		}),
+	);
 
 const getTvdbAccessToken = (host: TvdbHost) =>
 	host.getCachedValue(TOKEN_CACHE_KEY).pipe(
@@ -108,9 +106,7 @@ const tvdbRequest = (
 		const token = yield* getTvdbAccessToken(host);
 
 		const query =
-			params && Object.keys(params).length > 0
-				? `?${new URLSearchParams(params).toString()}`
-				: "";
+			params && Object.keys(params).length > 0 ? `?${new URLSearchParams(params).toString()}` : "";
 		const url = `${TVDB_BASE_URL}${path}${query}`;
 		// Fetch from API
 		const response = yield* host
@@ -119,9 +115,9 @@ const tvdbRequest = (
 				Effect.catch((error) =>
 					options.allowMissing
 						? Effect.succeed(null)
-						: Effect.fail(new MediaSandboxError({ message: String(error) }))
-				)
-			)
+						: Effect.fail(new MediaSandboxError({ message: mediaFailureMessage(error) })),
+				),
+			);
 
 		if (response === null) {
 			return null;
@@ -138,20 +134,16 @@ const tvdbRequest = (
 		const payloadStatus = payload["status"];
 		if (payloadStatus && payloadStatus !== "success") {
 			const message = stringValue(payload["message"]) ?? stringValue(payloadStatus);
-			const detail = yield* (
-				message === null
-					? Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))(
-							payloadStatus,
-						).pipe(Effect.orDie)
-					: Effect.succeed(message)
-			);
-			return yield* Effect.fail(
-				new MediaSandboxError({ message: `TVDB API error: ${detail}` }),
-			);
+			const detail = yield* message === null
+				? Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown))(payloadStatus).pipe(
+						Effect.orDie,
+					)
+				: Effect.succeed(message);
+			return yield* Effect.fail(new MediaSandboxError({ message: `TVDB API error: ${detail}` }));
 		}
 
 		return payload;
-	})
+	});
 export const tvdbGet = (host: TvdbHost, path: string, params?: Readonly<Record<string, string>>) =>
 	tvdbRequest(host, path, params, { allowMissing: false }).pipe(
 		Effect.filterOrFail(

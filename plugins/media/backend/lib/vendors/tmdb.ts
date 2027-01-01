@@ -26,12 +26,8 @@ import { cachedVendorGet } from "./request-cache";
 import { getImageUrl, tmdbArtwork, type TmdbImagePurpose } from "./tmdb-artwork";
 import { canonicalTmdbLanguageCode, tmdbLanguageCode } from "./tmdb-language";
 
-export type TmdbHost = Pick<
-	ScriptHost,
-	"httpCall" | "getPluginConfig"
-> & Partial<
-	Pick<ScriptHost, "getCachedValue" | "setCachedValue">
->;
+export type TmdbHost = Pick<ScriptHost, "httpCall" | "getPluginConfig"> &
+	Partial<Pick<ScriptHost, "getCachedValue" | "setCachedValue">>;
 type TmdbTrendingHost = TmdbHost & Pick<ScriptHost, "log">;
 
 const TMDB_URL = "https://api.themoviedb.org";
@@ -50,7 +46,6 @@ export type TmdbAccess = {
 };
 
 const isV4Token = (token: string) => token.startsWith("eyJ");
-
 
 const tmdbAccess = (config: Readonly<Record<string, unknown>>) => {
 	const accessToken = stringValue(config["tmdbAccessToken"]);
@@ -74,15 +69,10 @@ const tmdbAccess = (config: Readonly<Record<string, unknown>>) => {
 };
 
 export const getTmdbAccess = (host: TmdbHost) =>
-	host
-		.getPluginConfig({
-			optional: ["tmdbUrl", "tmdbApiKey"],
-			required: [],
-		})
-		.pipe(
-			Effect.catch(() => Effect.succeed({} as Readonly<Record<string, unknown>>)),
-			Effect.flatMap(tmdbAccess),
-		);
+	host.getPluginConfig({ optional: ["tmdbUrl", "tmdbApiKey"], required: [] }).pipe(
+		Effect.catch(() => Effect.succeed({} as Readonly<Record<string, unknown>>)),
+		Effect.flatMap(tmdbAccess),
+	);
 
 const tmdbRequest = (
 	host: TmdbHost,
@@ -103,9 +93,7 @@ const tmdbRequest = (
 			`TMDB request failed: ${path}`,
 			"GET",
 			`${url}/3${path}?${query.toString()}`,
-			authMode === "v4-bearer"
-				? { headers: { Authorization: `Bearer ${token}` } }
-				: {},
+			authMode === "v4-bearer" ? { headers: { Authorization: `Bearer ${token}` } } : {},
 		);
 
 	return cachedVendorGet(
@@ -134,7 +122,7 @@ const tmdbRequest = (
 			return Effect.succeed(payload);
 		}),
 		Effect.catch((error) =>
-			Effect.fail(new MediaSandboxError({ message: String(error) })),
+			Effect.fail(new MediaSandboxError({ message: mediaFailureMessage(error) })),
 		),
 	);
 };
@@ -144,10 +132,7 @@ export const tmdbGet = (
 	path: string,
 	params: Readonly<Record<string, string>>,
 	access: TmdbAccess,
-) =>
-	tmdbRequest(host, path, params, access, {
-		ttlSeconds: TMDB_CACHE_TTL_DETAILS_SECONDS,
-	});
+) => tmdbRequest(host, path, params, access, { ttlSeconds: TMDB_CACHE_TTL_DETAILS_SECONDS });
 
 const recordLanguage = (record: undefined | UnknownRecord) => {
 	const code = stringValue(record?.["iso_639_1"]);
