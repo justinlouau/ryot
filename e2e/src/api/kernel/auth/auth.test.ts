@@ -14,18 +14,17 @@ import { describe, expect, it } from "~/support/effect-test";
 import { startIsolatedApiServer } from "~/support/isolated-harness";
 
 describe("GET /system/config", () => {
-	it.live("reports deployment independently of Pro when switching servers", () =>
+	it.live("reports deployment when switching servers", () =>
 		Effect.gen(function* () {
 			const { target } = yield* startIsolatedApiServer({
 				label: "Cloud deployment",
-				extraEnv: { SERVER_PRO_KEY: "", SERVER_DEPLOYMENT: "cloud" },
+				extraEnv: { SERVER_DEPLOYMENT: "cloud" },
 			});
 			const selfHosted = yield* getApiClient().call((c) => c.system.config());
 			expect(selfHosted.deployment).toBe("self-hosted");
 			expect(selfHosted.entitlements).toContain("pro");
 			const hosted = yield* getApiClient(target).call((c) => c.system.config());
 			expect(hosted.deployment).toBe("cloud");
-			expect(hosted.entitlements).not.toContain("pro");
 		}),
 	);
 	it.live("returns correct auth defaults", () =>

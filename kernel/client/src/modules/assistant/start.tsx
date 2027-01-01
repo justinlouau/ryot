@@ -2,6 +2,7 @@ import { useT } from "@ryot-io/i18n/react";
 import { kernelMessage } from "@ryot-io/kernel-messages/message";
 import { useRyotQuery } from "@ryot-io/plugin-client-sdk/react";
 import { Button, Notice, StatusMessage } from "@ryot-io/plugin-ui-sdk";
+import { AppIcon } from "@ryot-io/plugin-ui-sdk/icon";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { hasActivity } from "#/modules/home/journal";
@@ -12,7 +13,6 @@ import { AppScreen } from "#/modules/shell/app-screen";
 import { AssistantComposer, useAssistantSubmit } from "./composer";
 import { ASSISTANT_NAME, assistantStarters } from "./presentation";
 import { providerQuery } from "./service";
-import { AssistantSprite } from "./sprite";
 
 export function AssistantStartScreen(props: {
 	readonly disabled: boolean;
@@ -48,7 +48,7 @@ export function AssistantStart(props: {
 	return (
 		<div className="grid gap-6 pt-4">
 			<div className="flex items-center gap-4">
-				<AssistantSprite className="w-16" mood={submit.sending ? "working" : "idle"} />
+				<AppIcon name="sparkles" className="shrink-0 text-text-muted" />
 				<div className="grid gap-1.5">
 					<h2 className="font-display text-display text-balance text-text">
 						{t(kernelMessage("client.assistant.start.heading", { name: ASSISTANT_NAME }))}

@@ -16,7 +16,6 @@ import clsx from "clsx";
 import { useMemo, useRef } from "react";
 
 import { ASSISTANT_NAME } from "#/modules/assistant/presentation";
-import { AssistantSprite } from "#/modules/assistant/sprite";
 import {
 	type CommandOption,
 	type CommandResults,
@@ -139,8 +138,8 @@ export function CommandCenterDialog(props: CommandCenterDialogProps) {
 					onSelect: props.ask.onAsk,
 					content: (
 						<>
-							<AssistantSprite mood="idle" className="w-6" />
-							<span className="min-w-0 flex-1 truncate text-body text-text">{ask}</span>
+							<AppIcon name="sparkles" className="text-text-muted" />
+							<span className="min-w-0 flex-1 truncate text-body text-text-muted">{ask}</span>
 						</>
 					),
 				},

@@ -1,6 +1,6 @@
 import { PluginId } from "@ryot-io/contract/schema/brands";
 import { mediaPlugin } from "@ryot-io/media-plugin";
-import { type FakeHttpServer, startFakeHttpServer } from "@ryot-io/testing/fake-http-server";
+import type { FakeHttpServer } from "@ryot-io/testing/fake-http-server";
 import { arrayContaining } from "@ryot-io/testing/matchers";
 import { randomUuid } from "@ryot-io/testing/random";
 import { DateTime, Effect } from "effect";
@@ -34,31 +34,15 @@ import { startIsolatedHarness } from "~/support/isolated-harness";
 type Harness = Effect.Success<ReturnType<typeof startIsolatedHarness>>;
 
 let fakeApprise: FakeHttpServer;
-let fakeVerifier: FakeHttpServer;
-let keyless: Harness | undefined;
-let pro: Harness | undefined;
+let mediaHarness: Harness | undefined;
 let media: Effect.Success<ReturnType<typeof shippedPluginTestProviders>>;
 
 beforeAll(() =>
 	runPromise(
 		Effect.gen(function* () {
 			fakeApprise = yield* startFakeAppriseServer;
-			fakeVerifier = yield* startFakeHttpServer(() =>
-				Response.json({ valid: true, expiry: "2030-01-01" }),
-			);
-			const [keylessHarness, proHarness] = yield* Effect.all(
-				[
-					startIsolatedHarness("Media Scheduled Notifications", { SERVER_PRO_KEY: "" }),
-					startIsolatedHarness("Media Scheduled Notifications Pro", {
-						SERVER_PRO_KEY_VERIFICATION_URL: fakeVerifier.url,
-						SERVER_PRO_KEY: "e2e-scheduled-notifications-key",
-					}),
-				],
-				{ concurrency: "unbounded" },
-			);
-			keyless = keylessHarness;
-			pro = proHarness;
-			media = yield* shippedPluginTestProviders(mediaPlugin.metadata.packageId, keyless.target);
+			mediaHarness = yield* startIsolatedHarness("Media Scheduled Notifications");
+			media = yield* shippedPluginTestProviders(mediaPlugin.metadata.packageId, mediaHarness.target);
 		}),
 	),
 );
@@ -67,9 +51,7 @@ afterAll(() =>
 	runPromise(
 		Effect.gen(function* () {
 			yield* Effect.promise(() => fakeApprise.stop());
-			yield* Effect.promise(() => fakeVerifier.stop());
-			yield* keyless?.stop ?? Effect.void;
-			yield* pro?.stop ?? Effect.void;
+			yield* mediaHarness?.stop ?? Effect.void;
 		}),
 	),
 );
@@ -126,7 +108,7 @@ describe("Media scheduled notifications", () => {
 	it.live("notifies a fresh monitored release once and skips unmonitored releases", () =>
 		Effect.gen(function* () {
 			const today = DateTime.formatIsoDate(yield* DateTime.now);
-			const client = yield* subscribedClient(keyless, "releases");
+			const client = yield* subscribedClient(mediaHarness, "releases");
 			const { pluginId, schema: movieSchema } = yield* findMediaEntitySchema(client, "movie");
 			const quiet = yield* createNotificationChannel(client, {
 				channelSpecifics: { kind: "apprise", key: "releases-off", baseUrl: fakeApprise.url },
@@ -143,7 +125,7 @@ describe("Media scheduled notifications", () => {
 					});
 					return yield* seedMediaEntity({
 						name,
-						target: requireHarness(keyless),
+						target: requireHarness(mediaHarness),
 						providerId: provider.providerId,
 						entitySchemaSlug: movieSchema.id,
 						properties: { publishDate: today },
@@ -171,19 +153,11 @@ describe("Media scheduled notifications", () => {
 		}),
 	);
 
-	it.live("withholds stale-progress nudges without a validated Pro key", () =>
-		Effect.gen(function* () {
-			const client = yield* subscribedClient(keyless, "keyless-stale");
-			yield* seedStaleBook(client, { daysAgo: 7, state: "progress" });
-			yield* runSignalScheduleScan(client);
-			yield* Effect.sleep("2 seconds");
-			expect(bodies("keyless-stale")).toEqual([]);
-		}),
-	);
+
 
 	it.live("nudges once when in-progress or on-hold media crosses its threshold", () =>
 		Effect.gen(function* () {
-			const client = yield* subscribedClient(pro, "stale");
+			const client = yield* subscribedClient(mediaHarness, "stale");
 			const inProgress = yield* seedStaleBook(client, { daysAgo: 7, state: "progress" });
 			const onHold = yield* seedStaleBook(client, { daysAgo: 14, state: "on_hold" });
 			yield* seedStaleBook(client, { daysAgo: 4, state: "progress" });

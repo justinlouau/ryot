@@ -193,7 +193,7 @@ export const arrangement: typeof ApplicationArrangement.Type = {
 export const authenticated = {
 	status: "authenticated",
 	accessClass: "standard",
-	user: { image: null, id: "user-1", name: "Test User", email: "user@ryot.example" },
+	user: { id: "user-1", name: "Test User", email: "user@ryot.example" },
 } as const satisfies SettledAuthSession;
 
 export const unauthenticated = { status: "missing" } as const;

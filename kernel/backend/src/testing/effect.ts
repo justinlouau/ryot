@@ -185,7 +185,6 @@ export const makeAppConfigLayer = (
 		server: {
 			oidc: Option.none(),
 			smtp: Option.none(),
-			proKey: Option.none(),
 			clientDir: "./client",
 			deployment: "self-hosted",
 			egressAllowedNetworks: [],
@@ -193,7 +192,6 @@ export const makeAppConfigLayer = (
 			disableNotifications: false,
 			pluginsSystemDir: "./plugins",
 			adminAccessToken: Redacted.make("test-admin-token"),
-			proKeyVerificationUrl: "https://ryot.io/api/pro-key/verify",
 			assistant: {
 				imageInput: false,
 				model: Option.none(),

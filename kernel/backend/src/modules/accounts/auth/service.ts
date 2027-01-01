@@ -1126,10 +1126,6 @@ export class AuthService extends Context.Service<AuthService>()(
 						lifecycle,
 						Option.getOrNull(config.users.demoAccountId),
 					),
-				updateUserImage: (userId: UserId, image: string) =>
-					withInternalAdapter(({ internalAdapter }) =>
-						internalAdapter.updateUser(userId, { image }),
-					).pipe(Effect.asVoid),
 				handler: (request: Request) =>
 					isBrowserSessionRequest(request)
 						? Effect.runPromiseWith(runtime)(browser.handle(request, resolveBrowserAccount))

@@ -628,17 +628,12 @@ export class AuthRepository extends Context.Service<AuthRepository>()(
 			);
 			const markBootstrapComplete = Effect.fn("AuthRepository.markBootstrapComplete")(function* (
 				userId: string,
-				image: null | string,
 			) {
 				const completedAt = yield* DateTime.nowAsDate;
 				yield* database.run((db) =>
 					db
 						.update(schema.user)
-						.set(
-							image === null
-								? { bootstrapCompletedAt: completedAt }
-								: { image, bootstrapCompletedAt: completedAt },
-						)
+						.set({ bootstrapCompletedAt: completedAt })
 						.where(eq(schema.user.id, userId)),
 				);
 			});

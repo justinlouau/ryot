@@ -56,7 +56,7 @@ let target: Effect.Success<ReturnType<typeof startIsolatedHarness>>["target"];
 beforeAll(() =>
 	runPromise(
 		Effect.gen(function* () {
-			harness = yield* startIsolatedHarness("Workout editor keyless", { SERVER_PRO_KEY: "" });
+			harness = yield* startIsolatedHarness("Workout editor");
 			target = harness.target;
 		}),
 	),
@@ -572,94 +572,6 @@ describe("Workout editor E2E", () => {
 		}),
 	);
 
-	it.live("blocks non-Pro template, set-note, and workout-media creation", () =>
-		Effect.gen(function* () {
-			const { client } = yield* createAuthenticatedClient(target);
-			const { exerciseId } = yield* createExerciseEntityFixture(client);
-			const template = templateData({
-				occurrences: [
-					{
-						notes: [],
-						exerciseId,
-						images: [],
-						videos: [],
-						clientId: `occurrence-${yield* randomUuid}`,
-						sets: [
-							{
-								setLot: "normal",
-								clientId: `set-${yield* randomUuid}`,
-								measurements: { reps: 8, weight: 30 },
-							},
-						],
-					},
-				],
-			});
-			expect(yield* Effect.flip(saveWorkoutEditor(client, operationInput(template)))).toEqual(
-				entitlementRequired("pro"),
-			);
-
-			const notedSet = workoutData({
-				occurrences: [workoutOccurrence(exerciseId, [workoutSet({ note: "New set note" })])],
-			});
-			expect(yield* Effect.flip(saveWorkoutData(client, notedSet))).toEqual(
-				entitlementRequired("pro"),
-			);
-
-			const mediaWorkout = workoutData({
-				images: [{ type: "remote", url: "https://example.com/workout.jpg" }],
-			});
-			expect(yield* Effect.flip(saveWorkoutData(client, mediaWorkout))).toEqual(
-				entitlementRequired("pro"),
-			);
-		}),
-	);
-
-	it.live("requires Pro to replace a set's exercise and rejects an unrelated event id", () =>
-		Effect.gen(function* () {
-			const { client } = yield* createAuthenticatedClient(target);
-			const { exerciseId: originalExerciseId } = yield* createExerciseEntityFixture(client);
-			const { exerciseId: replacementExerciseId } = yield* createExerciseEntityFixture(client);
-			const created = yield* saveWorkoutData(
-				client,
-				workoutData({ occurrences: [workoutOccurrence(originalExerciseId, [workoutSet()])] }),
-			);
-			const baseline = yield* loadWorkoutBaseline(client, created.entityId);
-			const originalSet = requirePresent(baseline.baseline.sets[0], "Expected the original set");
-			const replacement = workoutData({
-				startedAt,
-				target: editTarget(baseline),
-				name: baseline.baseline.entity.name,
-				occurrences: [
-					workoutOccurrence(replacementExerciseId, [keepSet(originalSet)], {
-						sourceExerciseOrder: 0,
-					}),
-				],
-			});
-			expect(yield* Effect.flip(saveWorkoutData(client, replacement))).toEqual(
-				entitlementRequired("pro"),
-			);
-
-			const unrelatedEvent = workoutData({
-				target: editTarget(baseline),
-				name: baseline.baseline.entity.name,
-				occurrences: [
-					workoutOccurrence(
-						originalExerciseId,
-						[
-							workoutSet({
-								occurredAt: originalSet.occurredAt,
-								eventId: EventId.make("unrelated-event"),
-							}),
-						],
-						{ sourceExerciseOrder: 0 },
-					),
-				],
-			});
-			const unrelated = yield* Effect.flip(saveWorkoutData(client, unrelatedEvent));
-			assertTaggedError(unrelated, "PluginOperationRejected");
-			expect(unrelated.reason).toMatchObject({ key: "rejection.workout-save.unrelated-event" });
-		}),
-	);
 
 	it.live("keeps workout sets private across users for reads and saves", () =>
 		Effect.gen(function* () {

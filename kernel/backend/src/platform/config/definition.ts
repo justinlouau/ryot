@@ -269,12 +269,6 @@ const server = group(
 	{
 		oidc,
 		smtp,
-		proKey: stringField({
-			secret: true,
-			label: "Pro key",
-			envKey: "SERVER_PRO_KEY",
-			description: "Turns on Ryot Pro features",
-		}),
 		clientDir: stringField({
 			hidden: true,
 			defaultValue: "./client",
@@ -299,13 +293,6 @@ const server = group(
 			label: "Disable sandbox",
 			envKey: "SERVER_DISABLE_SANDBOX",
 			description: "Disable plugin/script sandbox (for environments without sidecar support)",
-		}),
-		proKeyVerificationUrl: stringField({
-			hidden: true,
-			label: "Pro key verification URL",
-			envKey: "SERVER_PRO_KEY_VERIFICATION_URL",
-			description: "URL used to verify the Pro key",
-			defaultValue: "https://ryot.io/api/pro-key/verify",
 		}),
 		pluginsSystemDir: stringField({
 			hidden: true,

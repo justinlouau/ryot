@@ -1,7 +1,7 @@
 import { useT } from "@ryot-io/i18n/react";
 import { kernelMessage } from "@ryot-io/kernel-messages/message";
 import { formatError } from "@ryot-io/plugin-client-sdk/react";
-import { Button, Card, StatusMessage } from "@ryot-io/plugin-ui-sdk";
+import { Card, StatusMessage } from "@ryot-io/plugin-ui-sdk";
 import { Form, useAppForm } from "@ryot-io/plugin-ui-sdk/form";
 import { AppIcon } from "@ryot-io/plugin-ui-sdk/icon";
 import { Cause, Effect } from "effect";
@@ -9,7 +9,6 @@ import { useState } from "react";
 
 import type { SettledAuthSession } from "#/modules/auth/service";
 import { SettingsSection } from "#/modules/settings/settings-section";
-import { Avatar } from "#/modules/shell/avatar";
 import { UnsavedChanges } from "#/modules/ui/unsaved-changes";
 
 type RenameResult =
@@ -20,9 +19,6 @@ type AccountProfileProps = {
 	readonly isDemo: boolean;
 	readonly isLoading: boolean;
 	readonly onRetry: () => void;
-	readonly isGenerating: boolean;
-	readonly onGenerateAvatar: () => void;
-	readonly generationError: null | Error;
 	readonly identity: undefined | SettledAuthSession;
 	readonly onRename: (name: string) => Effect.Effect<void, Error>;
 };
@@ -58,38 +54,14 @@ export function AccountProfile(props: AccountProfileProps) {
 			<Card className="flex flex-col gap-3">
 				<div className="flex flex-col gap-4 sm:flex-row sm:items-center">
 					<div className="flex min-w-0 items-center gap-3 sm:flex-1">
-						<Avatar name={user.name} image={user.image} className="size-16 text-body" />
 						<div className="min-w-0 flex-1">
 							<p className="truncate text-body font-semibold text-text">{user.name}</p>
 							<p className="truncate text-body text-text-muted">{user.email}</p>
 						</div>
 					</div>
-					<Button
-						type="button"
-						variant="secondary"
-						disabled={props.isGenerating}
-						onClick={props.onGenerateAvatar}
-						className="self-start sm:self-auto"
-					>
-						<AppIcon name="rotate-ccw" className="text-text-muted" />
-						{t(
-							props.isGenerating
-								? kernelMessage("client.settings.account.profile.generating")
-								: kernelMessage("client.settings.account.profile.new-avatar"),
-						)}
-					</Button>
 				</div>
 				{!props.isDemo && (
 					<AccountNameForm key={user.id} name={user.name} onRename={props.onRename} />
-				)}
-				{props.generationError !== null && (
-					<StatusMessage tone="error" className="text-label">
-						{formatError(
-							t,
-							props.generationError,
-							kernelMessage("client.settings.account.profile.avatar-failed"),
-						)}
-					</StatusMessage>
 				)}
 			</Card>
 		</SettingsSection>

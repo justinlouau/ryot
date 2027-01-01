@@ -10,11 +10,7 @@ import clsx from "clsx";
 import { type ReactNode, useId, useState } from "react";
 
 import { ASSISTANT_NAME } from "#/modules/assistant/presentation";
-import {
-	type AssistantMood,
-	assistantMoodLabels,
-	AssistantSprite,
-} from "#/modules/assistant/sprite";
+import { type AssistantMood, assistantMoodLabels } from "#/modules/assistant/sprite";
 import { activateLink } from "#/modules/navigation/link-activation";
 import {
 	HOME_HREF,
@@ -241,17 +237,15 @@ function TopEntries(props: SidebarNavProps) {
 	const shows = (entry: NavigationEntry) => entries === null || entries.has(entry);
 	const pending = entries === null && "invisible";
 	return (
-		<>
+		<div className={clsx("flex flex-col gap-0.5", pending)}>
 			{shows("home") && (
-				<div className={clsx("flex flex-col gap-0.5", pending)}>
-					<SidebarLink
-						icon="house"
-						href={HOME_HREF}
-						active={props.homeActive}
-						onNavigate={props.onNavigate}
-						name={kernelMessage("client.shell.home")}
-					/>
-				</div>
+				<SidebarLink
+					icon="house"
+					href={HOME_HREF}
+					active={props.homeActive}
+					onNavigate={props.onNavigate}
+					name={kernelMessage("client.shell.home")}
+				/>
 			)}
 			{shows("search") && (
 				<button
@@ -259,10 +253,7 @@ function TopEntries(props: SidebarNavProps) {
 					onClick={props.onOpenSearch}
 					aria-label={t(kernelMessage("client.shell.sidebar.open-command-center"))}
 					aria-keyshortcuts={props.showSearchShortcut ? KERNEL_SHORTCUTS.commandCenter : undefined}
-					className={clsx(
-						"flex min-h-8 items-center gap-2.5 rounded-md px-2.5 text-left transition-colors duration-100 hover:bg-hover motion-reduce:transition-none",
-						pending,
-					)}
+					className="flex min-h-8 items-center gap-2.5 rounded-md px-2.5 text-left transition-colors duration-100 hover:bg-hover motion-reduce:transition-none"
 				>
 					<AppIcon name="search" className="text-text-muted" />
 					<span className="min-w-0 flex-1 text-body font-medium text-text-muted">
@@ -276,16 +267,11 @@ function TopEntries(props: SidebarNavProps) {
 					type="button"
 					onClick={props.assistant.onOpen}
 					aria-keyshortcuts={props.showSearchShortcut ? KERNEL_SHORTCUTS.assistant : undefined}
-					className={clsx(
-						"flex h-10 items-center gap-2 rounded-md px-1.5 text-left transition-colors duration-100 hover:bg-hover motion-reduce:transition-none",
-						pending,
-					)}
+					className="flex min-h-8 items-center gap-2.5 rounded-md px-2.5 text-left transition-colors duration-100 hover:bg-hover motion-reduce:transition-none"
 				>
-					<AssistantSprite className="w-7" mood={props.assistant.mood} />
-					<span className="grid min-w-0 flex-1 leading-tight">
-						<span className="text-body font-medium text-text">
-							{t(kernelMessage("client.shell.sidebar.ask", { name: ASSISTANT_NAME }))}
-						</span>
+					<AppIcon name="sparkles" className="text-text-muted" />
+					<span className="min-w-0 flex-1 text-body font-medium text-text-muted">
+						{t(kernelMessage("client.shell.sidebar.ask", { name: ASSISTANT_NAME }))}
 						{props.assistant.mood === "idle" ? null : (
 							<span className="truncate text-micro font-medium text-accent-text">
 								{props.assistant.attention > 1
@@ -302,6 +288,6 @@ function TopEntries(props: SidebarNavProps) {
 					{props.showSearchShortcut && <ShortcutHint shortcut={KERNEL_SHORTCUTS.assistant} />}
 				</button>
 			)}
-		</>
+		</div>
 	);
 }

@@ -28,7 +28,7 @@ const systemConfig = {
 const authenticatedSession: SettledAuthSession = {
 	status: "authenticated",
 	accessClass: "standard",
-	user: { image: null, id: "user-1", name: "Test User", email: "user@example.com" },
+	user: { id: "user-1", name: "Test User", email: "user@example.com" },
 };
 
 class LauncherProbe extends Context.Service<

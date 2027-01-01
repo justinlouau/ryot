@@ -7,7 +7,6 @@ import { useSyncExternalStore } from "react";
 
 import type { AuthSessionStore } from "#/modules/auth/service";
 import { activateLink } from "#/modules/navigation/link-activation";
-import { Avatar } from "#/modules/shell/avatar";
 
 type AccountSummaryProps = {
 	readonly active: boolean;
@@ -38,7 +37,6 @@ export function AccountSummary(props: AccountSummaryProps) {
 					props.active ? "bg-nav-indicator" : "hover:bg-hover",
 				)}
 			>
-				<Avatar name={snapshot.user.name} image={snapshot.user.image} />
 				<span className="min-w-0 flex-1">
 					<span className="block truncate text-body font-medium text-text">
 						{snapshot.user.name}

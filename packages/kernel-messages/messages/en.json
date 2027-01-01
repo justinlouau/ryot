@@ -3444,7 +3444,7 @@
 	"client.settings.account.profile.load-failed": "Couldn't load your account.",
 	"client.settings.account.profile.loading": "Loading your account…",
 	"client.settings.account.profile.name": "Name",
-	"client.settings.account.profile.new-avatar": "New avatar",
+
 	"client.settings.account.profile.save-failed": "Couldn't save your name. Try again.",
 	"client.settings.account.profile.saved": "Name saved",
 	"client.settings.account.profile.title": "Profile",

@@ -83,16 +83,6 @@ const passkeyCountQuery = defineKernelQuery(({ client, hostServices }) =>
 		),
 );
 
-const refreshAvatarMutation = defineKernelMutation(({ client, hostServices }) =>
-	runHostGroup(hostServices, "account", (group) => group.refreshAvatar()).pipe(
-		Effect.flatMap(() =>
-			hostServices.runtime.runSync(AuthService).settledSession(hostServices.scope.serverUrl, true),
-		),
-		Effect.tap(() => client.mutationCompleted.refresh),
-		Effect.as(undefined),
-	),
-);
-
 const renameMutation = defineKernelMutation(
 	({ input, client, hostServices }: KernelOperationContext<string>) =>
 		runHostGroup(hostServices, "account", (group) =>
@@ -139,7 +129,6 @@ function AccountRoute() {
 	const canChangePassword = useRyotQuery(canChangePasswordQuery);
 	const passkeysSupported = isNative || browserSupportsWebAuthn();
 	const isDemo = useIsDemoSession(runtime.runSync(AuthService).session(server));
-	const refreshAvatar = useRyotMutation(refreshAvatarMutation);
 	const rename = useRyotMutation(renameMutation);
 	const changePassword = useRyotMutation(changePasswordMutation);
 	const { error, signOut, pending } = useSignOut(runtime, server);
@@ -155,10 +144,7 @@ function AccountRoute() {
 					identity={identity.data}
 					isLoading={identity.isPending}
 					onRetry={() => identity.refetch()}
-					generationError={refreshAvatar.error}
-					isGenerating={refreshAvatar.isPending}
 					onRename={(name) => rename.mutateEffect(name)}
-					onGenerateAvatar={() => refreshAvatar.mutate()}
 				/>
 				{!isDemo &&
 					canChangePassword.data === true &&

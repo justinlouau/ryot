@@ -104,11 +104,5 @@ export const UserSettingsRoutesLive = HttpApiBuilder.group(RyotHttpApi, "account
 					return yield* settings.dismissGettingStarted(user).pipe(dieOnDbError);
 				}),
 			)
-			.handle("refreshAvatar", () =>
-				Effect.gen(function* () {
-					const user = yield* CurrentUser;
-					return yield* settings.refreshAvatar(user).pipe(dieOnDbError);
-				}),
-			),
 	),
 ).pipe(Layer.provide(FoldMarks.layer));

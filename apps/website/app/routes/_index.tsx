@@ -11,7 +11,6 @@ import { HeroSection } from "~/features/marketing/HeroSection";
 import { HistorySection, HostingSection } from "~/features/marketing/HostingSections";
 import { FitnessSection, MediaSection, MoreSection } from "~/features/marketing/ProductSections";
 import { QuestionsSection } from "~/features/marketing/QuestionsSection";
-import { RyoSection } from "~/features/marketing/RyoSection";
 import { getSafeRedirectPath, useConfigData } from "~/lib/general";
 import { fromPromise } from "~/server/effect.server";
 import { getActionIntent } from "~/server/forms.server";
@@ -59,7 +58,6 @@ export default function Page() {
 			<MediaSection />
 			<FitnessSection />
 			<MoreSection />
-			<RyoSection />
 			<HistorySection />
 			<HostingSection />
 			<PricingSection configData={configData} />

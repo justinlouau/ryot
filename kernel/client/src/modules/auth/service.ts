@@ -23,12 +23,7 @@ export type AuthSessionSnapshot =
 			readonly status: "authenticated";
 			readonly accessClass: AccessClass;
 			readonly impersonation?: ImpersonationSession;
-			readonly user: {
-				readonly id: string;
-				readonly name: string;
-				readonly email: string;
-				readonly image: null | string;
-			};
+			readonly user: { readonly id: string; readonly name: string; readonly email: string };
 	  };
 
 class EndSessionOpenError extends Schema.TaggedError<
@@ -65,7 +60,6 @@ export class AuthService extends Context.Service<AuthService>()(
 								id: user.sub,
 								email: user.email ?? "",
 								name: user.name ?? user.email ?? user.sub,
-								image: user.picture ? new URL(user.picture, canonical).toString() : null,
 							},
 							...(user.impersonation === undefined ? {} : { impersonation: user.impersonation }),
 						}

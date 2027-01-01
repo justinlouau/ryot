@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 
 import { useAssistantSubmit } from "./composer";
 import { ASSISTANT_NAME } from "./presentation";
-import { assistantMoodLabels, AssistantSprite } from "./sprite";
+import { assistantMoodLabels } from "./sprite";
 import { AssistantStart } from "./start";
 import { AssistantConversation, type AssistantFrameParts } from "./thread";
 
@@ -131,7 +131,6 @@ function PanelLayout(
 	return (
 		<>
 			<header className="flex shrink-0 items-center gap-2.5 border-b border-border py-2 pr-2 pl-3">
-				<AssistantSprite className="w-9" mood={props.mood} />
 				<div className="grid min-w-0 flex-1">
 					<h2 className="truncate text-body font-semibold text-text">{props.title}</h2>
 					<span className="truncate text-micro text-text-muted">

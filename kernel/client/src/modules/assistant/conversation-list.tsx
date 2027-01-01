@@ -4,6 +4,7 @@ import { useFormatters, useRichText, useT } from "@ryot-io/i18n/react";
 import { kernelMessage } from "@ryot-io/kernel-messages/message";
 import { paginationItems, useNow, useRyotInfiniteQuery } from "@ryot-io/plugin-client-sdk/react";
 import { LoadMoreButton, StatusMessage } from "@ryot-io/plugin-ui-sdk";
+import { AppIcon } from "@ryot-io/plugin-ui-sdk/icon";
 import { nextPageCursor } from "@ryot-io/ryotql/paging";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
@@ -12,7 +13,6 @@ import { formatRelativeTime, RELATIVE_TIME_REFRESH_MS } from "#/modules/ui/date-
 
 import { ASSISTANT_NAME, conversationTitle } from "./presentation";
 import { conversationsQuery } from "./service";
-import { AssistantSprite, conversationMood } from "./sprite";
 
 const initialCursor: string | undefined = undefined;
 const statuses = {
@@ -112,7 +112,7 @@ export function AssistantConversationList(props: {
 								when
 							) : (
 								<>
-									<AssistantSprite className="w-4" mood={conversationMood(item.status)} />
+									<AppIcon name="sparkles" className="text-text-muted" />
 									{richText("common.format.metadata", {
 										rest: when,
 										first: (

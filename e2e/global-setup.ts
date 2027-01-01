@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 
-import { startFakeHttpServerScoped } from "@ryot-io/testing/fake-http-server";
+
 import { reserveTestPort } from "@ryot-io/testing/ports";
 import { makeTestResourceScope } from "@ryot-io/testing/resource-scope";
 import { Effect, FileSystem, Path } from "effect";
@@ -51,10 +51,7 @@ export const prepareE2e = Effect.fnUntraced(function* (args: readonly string[]) 
 	if (assembly.exitCode !== 0) {
 		throw new Error(`Server assembly failed with exit code ${assembly.exitCode}`);
 	}
-	const verifier = yield* startFakeHttpServerScoped(() =>
-		Response.json({ valid: true, expiry: "2030-01-01" }),
-	);
-	return { SERVER_PRO_KEY: "e2e-pro-key", SERVER_PRO_KEY_VERIFICATION_URL: verifier.url };
+	return {};
 });
 
 export default Effect.fn(function* (args: readonly string[]) {
@@ -65,7 +62,7 @@ export default Effect.fn(function* (args: readonly string[]) {
 	return yield* provideE2eServices(
 		resources.run(
 			Effect.gen(function* () {
-				const proKeyEnv = yield* prepareE2e(args);
+				yield* prepareE2e(args);
 				const statementStats = args.some((file) =>
 					/\/perf\/(flow-probes|library-check|warm-writes)\.test\.ts$/.test(file),
 				);
@@ -95,7 +92,6 @@ export default Effect.fn(function* (args: readonly string[]) {
 					s3Endpoint: coreInfrastructure.s3Endpoint,
 					extraEnv: {
 						...harnessApiEnv,
-						...proKeyEnv,
 						SERVER_LOG_FILE: path.join(logDirectory, "ryot.log"),
 					},
 				});
@@ -106,7 +102,6 @@ export default Effect.fn(function* (args: readonly string[]) {
 				yield* waitForFrontend(apiProcess, frontendUrl);
 
 				return {
-					...proKeyEnv,
 					E2E_FRONTEND_URL: frontendUrl,
 					E2E_API_URL: apiProcess.target.apiUrl,
 					E2E_SERVER_PID: String(apiProcess.pid),

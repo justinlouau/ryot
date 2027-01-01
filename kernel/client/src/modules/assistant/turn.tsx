@@ -26,7 +26,6 @@ import { AssistantPluginDraft } from "./plugin-draft";
 import { ASSISTANT_NAME, stepTitle, turnFailureMessage, workedFor } from "./presentation";
 import { AssistantQuestion } from "./question";
 import { ReportResponse } from "./report";
-import { AssistantSprite } from "./sprite";
 import { AssistantSteps } from "./steps";
 import { AssistantTodo } from "./todo";
 
@@ -149,7 +148,7 @@ export function AssistantTurn(props: {
 			))}
 			{working && last?.kind !== "steps" ? (
 				<p role="status" className="flex items-center gap-2 text-label text-text-muted">
-					<AssistantSprite mood="thinking" className="w-6" />
+					<AppIcon name="sparkles" className="text-text-muted" />
 					{t(kernelMessage("client.assistant.turn.working", { name: ASSISTANT_NAME }))}
 				</p>
 			) : null}

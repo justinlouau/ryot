@@ -15,7 +15,6 @@ type UpdateAccountPreferencesBody = ContractPayload<"account", "updatePreference
 export const getUserSettings = (client: Client) =>
 	executeRyotQLRecipe(client, userSettingsRecipe, {});
 
-export const refreshUserAvatar = (client: Client) => client.call((c) => c.account.refreshAvatar());
 
 export const getTwoFactorStatus = (client: Client) =>
 	executeRyotQLRecipe(client, twoFactorStatusRecipe, {});
